@@ -5,3 +5,9 @@ node_modules/
 *.zip
 .DS_Store
 flutter_app/android/local.properties
+
+# Gerados pelo flutter create / pub get (o scaffolding Android é recriado pelo tool/build_apk.sh)
+flutter_app/android/
+flutter_app/.metadata
+flutter_app/pubspec.lock
+flutter_app/README.md
