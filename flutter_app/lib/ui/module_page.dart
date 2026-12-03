@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../data/atlas_data.dart';
+import '../data/image_quiz.dart';
 import '../data/models.dart';
+import 'downloads_page.dart';
+import 'quiz_page.dart';
 import 'specimen_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -66,11 +69,112 @@ class ModulesTab extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        if (specs.isNotEmpty) _DayCard(specimen: specs[_dayIndex(specs.length)]),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _ToolButton(
+                icon: Icons.quiz_outlined,
+                label: 'Quiz',
+                color: kAmber,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => QuizScreen(data: data))),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _ToolButton(
+                icon: Icons.download_outlined,
+                label: 'Downloads',
+                color: kViolet,
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DownloadsPage())),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 18),
         Text('Módulos', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
         for (final m in data.modules) _ModuleCard(module: m),
       ],
+    );
+  }
+}
+
+/// Índice do "parasita do dia": muda uma vez por dia (UTC) e é o mesmo para todos no mesmo dia.
+int _dayIndex(int n) => DateTime.now().toUtc().difference(DateTime.utc(1970)).inDays % n;
+
+class _DayCard extends StatelessWidget {
+  const _DayCard({required this.specimen});
+
+  final Specimen specimen;
+
+  @override
+  Widget build(BuildContext context) {
+    final micro = specimen.images.where((i) => i.isMicrograph).toList();
+    final t = Theme.of(context).textTheme;
+    final disease = briefText(specimen.disease);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SpecimenPage(specimen: specimen))),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (micro.isNotEmpty)
+              AspectRatio(aspectRatio: 16 / 9, child: AtlasImage(micro.first, fit: BoxFit.cover)),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('PARASITA DO DIA', style: t.labelSmall?.copyWith(color: kTeal, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                  const SizedBox(height: 4),
+                  Text(speciesLabel(specimen), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(specimen.scientificName, style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+                  if (disease.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(disease, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ToolButton extends StatelessWidget {
+  const _ToolButton({required this.icon, required this.label, required this.color, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color.withAlpha(30),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: color),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: color), overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

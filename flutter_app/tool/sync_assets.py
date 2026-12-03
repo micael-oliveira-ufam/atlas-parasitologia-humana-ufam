@@ -27,6 +27,10 @@ def main() -> int:
             shutil.rmtree(DST / sub)
     shutil.copytree(SRC / "data", DST / "data")
     shutil.copytree(SRC / "assets" / "img", DST / "img")
+    # Manifesto dos downloads (tamanho e SHA-256 de cada arquivo), mostrado na página Downloads do app.
+    dl = SRC / "assets" / "downloads" / "manifest.json"
+    if dl.exists():
+        shutil.copyfile(dl, DST / "data" / "downloads.json")
     files = sorted(p for p in DST.rglob("*") if p.is_file() and p.name != "manifest.json")
     entries = {str(p.relative_to(DST)).replace("\\", "/"): sha(p) for p in files}
     combined = hashlib.sha256("".join(f"{k}\0{v}\n" for k, v in sorted(entries.items())).encode()).hexdigest()

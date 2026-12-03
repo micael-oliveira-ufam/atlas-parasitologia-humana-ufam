@@ -1,9 +1,10 @@
 {
   "source": "public/ (site Atlas de Parasitologia)",
-  "fileCount": 140,
-  "combinedSha256": "6d7a16d297aaa69e7a197b15e52288c1345ea987f47c600a8b6184af1d3657b9",
+  "fileCount": 141,
+  "combinedSha256": "e5738024cf201c5cafe3090e8276b35255ed36dbbc3ae56fe6996a66be13ca17",
   "files": {
     "data/artefatos.json": "d976379d4ade0f7df7cd8086d81fb55453be67cd443672ceed8ddffbfbabe9ab",
+    "data/downloads.json": "43ecb3402a66657f0f614896b22f89f0c756c385811868ed3c3afd3141c46f9b",
     "data/modulos/nematelmintos.json": "1ac233afb4ae96463485c58affc604ada6f66d63c07474e5f0ca4794c264daac",
     "data/modulos/platelmintos.json": "9b51061fd5aab26b620130a5cf0953cbdd596427d25d29a5902c0505218fe5a4",
     "data/modulos/protozoarios.json": "48568e095e3bc23cd4f6400753fc853b8fd6ea29185a2387c463d159250d3367",
