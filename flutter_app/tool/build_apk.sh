@@ -46,6 +46,47 @@ s2 = re.sub(r'android:label="[^"]*"', 'android:label="%s"' % sys.argv[1], s, cou
 open(p, 'w', encoding='utf-8').write(s2)
 print('rótulo ->', sys.argv[1])
 PY
+# Assinatura de release: com android/key.properties (chave de upload, fora do git) assina com ela;
+# sem o arquivo (CI, testes locais) mantém a chave de debug. Idempotente; se o trecho-modelo do
+# flutter create mudar, avisa e segue com a chave de debug, sem quebrar o build.
+python3 - <<'PY'
+import pathlib
+IMPORTS = 'import java.util.Properties\nimport java.io.FileInputStream\n\n'
+p = pathlib.Path('android/app/build.gradle.kts')
+s = p.read_text(encoding='utf-8')
+if 'key.properties' in s:
+    print('assinatura: já configurada')
+else:
+    old = """    buildTypes {
+        release {
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }"""
+    new = IMPORTS + """    signingConfigs {
+        create("release") {
+            val keyProps = Properties()
+            val keyFile = rootProject.file("key.properties")
+            if (keyFile.exists()) keyProps.load(FileInputStream(keyFile))
+            keyAlias = keyProps.getProperty("keyAlias")
+            keyPassword = keyProps.getProperty("keyPassword")
+            storeFile = keyProps.getProperty("storeFile")?.let { rootProject.file(it) }
+            storePassword = keyProps.getProperty("storePassword")
+        }
+    }
+    buildTypes {
+        release {
+            // Com android/key.properties: chave de upload. Sem ele (CI): chave de debug.
+            signingConfig = if (rootProject.file("key.properties").exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+        }
+    }"""
+    if old in s:
+        p.write_text(s.replace(old, new), encoding='utf-8')
+        print('assinatura: release configurada (usa key.properties se existir)')
+    else:
+        print('AVISO: bloco de assinatura do flutter create não reconhecido; mantida a chave de debug.')
+PY
 python3 tool/make_brand.py --android || echo "AVISO: ícone e splash padrão do Flutter mantidos (instale Pillow: pip3 install pillow)."
 
 echo "== Dependências =="
